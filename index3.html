@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Question Bank Level 4 (Online)</title>
+<style>
+body { font-family: Arial; margin:0; background:#eef2f7; }
+header { background:#000; color:#fff; padding:15px; text-align:center; }
+.container { padding:20px; max-width:900px; margin:auto; }
+input,select,textarea,button { width:100%; padding:10px; margin:8px 0; }
+.card { background:#fff; padding:15px; margin:10px 0; border-radius:10px; }
+button { background:#007bff; color:#fff; border:none; border-radius:5px; cursor:pointer; }
+.hidden { display:none; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌐 Question Bank (Level 4 - Online)</h1>
+</header>
+
+<div class="container">
+
+<h3>Add Question (Saved Online)</h3>
+<select id="class">
+<option>Class 10</option>
+<option>Class 11</option>
+<option>Class 12</option>
+</select>
+
+<select id="subject">
+<option>Maths</option>
+<option>Science</option>
+<option>English</option>
+<option>Hindi</option>
+<option>JEE</option>
+<option>NEET</option>
+</select>
+
+<input id="chapter" placeholder="Chapter">
+<textarea id="question" placeholder="Question"></textarea>
+<textarea id="answer" placeholder="Answer"></textarea>
+
+<button onclick="addQuestion()">Upload Question</button>
+
+<h3>All Questions (Live)</h3>
+<button onclick="loadQuestions()">Refresh</button>
+<div id="questions"></div>
+
+</div>
+
+<script>
+// 🔥 FREE ONLINE DATABASE (No Firebase needed)
+const API_URL = "https://api.jsonbin.io/v3/b/65f0example123/latest"; // replace later
+const SAVE_URL = "https://api.jsonbin.io/v3/b/65f0example123";
+const API_KEY = "YOUR_API_KEY"; // free from jsonbin.io
+
+async function addQuestion(){
+let q = {
+class: class.value,
+subject: subject.value,
+chapter: chapter.value,
+question: question.value,
+answer: answer.value
+};
+
+let data = await fetch(API_URL, { headers:{"X-Master-Key":API_KEY} }).then(r=>r.json());
+let arr = data.record || [];
+arr.push(q);
+
+await fetch(SAVE_URL, {
+method:"PUT",
+headers:{
+"Content-Type":"application/json",
+"X-Master-Key":API_KEY
+},
+body: JSON.stringify(arr)
+});
+
+alert("Saved Online ✅");
+loadQuestions();
+}
+
+async function loadQuestions(){
+let data = await fetch(API_URL, { headers:{"X-Master-Key":API_KEY} }).then(r=>r.json());
+let arr = data.record || [];
+
+let div = document.getElementById("questions");
+div.innerHTML="";
+
+arr.forEach(q=>{
+let card = document.createElement("div");
+card.className="card";
+card.innerHTML = `<b>${q.class} - ${q.subject}</b><br>${q.question}<br>
+<button onclick="this.nextElementSibling.style.display='block'">Show Answer</button>
+<p style='display:none'>${q.answer}</p>`;
+div.appendChild(card);
+});
+}
+
+loadQuestions();
+</script>
+
+</body>
+</html>
